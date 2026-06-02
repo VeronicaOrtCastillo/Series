@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis favoritos</title>
+    <style>
+        body{
+            /*
+            background-color -> Cambia el color de fondo de la pagina
+            color -> Modifica el color del texto en la pagina
+            font-familiy -> Establece el tipo de fuente del texto
+            */
+            background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+            color: white;
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 20px;
+        }
+        h1{
+            /*
+            text-align -> Centrata la etiqueta h1
+            */
+            text-align: center;
+        }
+        /*Inputs Principales*/
+        input{
+            width: 80%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            display: block;
+            margin: 10px auto;
+            outline: none;
+        }
+        /*Contenedor de tarjetas*/
+        #listaSeries{
+            /*
+            display: flex -> Coloca elementos en fila
+            flex-wrap: wrap -> Permite que las tarjetas este una debajo de la otra
+            gap -> Agrega espacio entre cada elemento
+            justify-content -> Centra elementos horizontalmente
+            */
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        /*Tarjeta individual*/
+        .card{
+            /*
+            width -> Establece lo ancho de la card
+            padding -> Se agrega espacio interno de la card
+            border-radius -> Permite redondear el borde de la card
+            box-shadow -> Agrega sombra
+            transition -> Hace animaciones suaves
+            */
+            background: rgba(30,30,30,0.85);
+            backdrop-filter: blur(10px);
+            max-width: 280px;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transition: 0.25s ease;
+        }
+        /*Hover animacion*/
+        .card:hover{
+            /*
+            :hover -> Cambia estilos cuando el mouse pasa encima
+            transform: scale() -> Hace que el tamaño de la card aumente 
+            */
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0px 12px 30px cyan;
+        }
+        .card img{
+            width: 100%;
+            border-radius: 20px;
+        }
+        /*Boton favorito*/
+        .favoritoBtn{
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+        .favoritoBtn.activo{
+            background-color: plum;
+            color: black;
+            border: none;
+            border-radius: 5px;
+        }
+        /*Boton principal*/
+        #agregarBtn{
+            background: cyan;
+            color: black;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #agregarBtn:hover{
+            transform: scale(1.05);
+        }
+        /*Botones generales*/
+        button{
+            padding: 6px 10px;
+            margin: 5px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover{
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 Mis series favoritas</h1>
+    <!-- FORMULARIO PARA AGREGAR SERIES -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <!--Guarda texto (el nombre)-->
+        <input type="text" id="nombreInput" placeholder="Nombre de la serie">
+        <!--Guarda texto (la URL de la imagen)-->
+        <input type="text" id="imagenInput" placeholder="URL de imagen">
+        <!--Guarda numero (el año)-->
+        <input type="number" id="añoInput" placeholder="Año">
+
+        <button id="agregarBtn">Agregar serie</button>
+    </div>
+    <!--Se agrega el input para el BUSCADOR-->
+    <input type="text" id="buscarInput" placeholder="Buscar serie">
+    <!--Se agregan botones para FLITROS-->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <button onclick="filtrar('todos')">Todos</button>
+        <button onclick="filtrar('favoritos')">Favoritos ❤️</button>
+    </div>
+    <!--Se muestran las series-->
+    <div id="listaSeries"></div>
+
+    <script>
+        //Aqui guardamos todas las series
+        //Este array es como una base de datos en memoria
+        //[] -> Indica que es un array -> Sirve para guardar datos
+        const series = [
+            {
+                //Esto es un objeto -> Guarda informacion
+                //favorito: false -> Es una propiedad nueva que permitira saber si esta en favoritos o no
+                nombre: "Round One",
+                imagen: "https://upload.wikimedia.org/wikipedia/en/0/0c/RoundOne2026-pilotsposter.jpeg",
+                año: 2026,
+                favorito: false
+            },
+            {
+                nombre: "My Magic Prophecy",
+                imagen: "https://m.media-amazon.com/images/M/MV5BYWVkNjE1MjEtMDgyMS00YjA3LWEyZTItZDNlNTY1NWMxY2JmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+                año: 2025,
+                favorito: false
+            },
+            {
+                nombre: "My Golden Blood",
+                imagen: "https://m.media-amazon.com/images/M/MV5BMDU5ZGE5ZjgtZTBkZS00NzYxLWJjMTQtNmRkNTJmNjYzZTViXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+                año: 2025,
+                favorito: false
+            },
+            {
+                nombre: "We Are",
+                imagen: "https://m.media-amazon.com/images/M/MV5BYTViNzdlY2QtOTJhZC00Zjg5LTgwNzAtY2JjOTYzNGU5YzliXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+                año: 2024,
+                favorito: false
+            },
+            {
+                nombre: "Last Twilight",
+                imagen: "https://m.media-amazon.com/images/M/MV5BZjQ3ZGY0NTgtNGM4MC00NzgxLWE1NDUtNzhlNmFlMDNiMWM5XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+                año: 2023,
+                favorito: false
+            },
+            {
+                nombre: "ViceVersa",
+                imagen : "https://m.media-amazon.com/images/M/MV5BNjhhNWQ1MzQtNThhNi00YzhjLTljMTgtNzBmNjVkZWRkODgxXkEyXkFqcGc@._V1_.jpg",
+                año: 2022,
+                favorito: false
+            },
+            {
+                nombre: "Sotus",
+                imagen: "https://m.media-amazon.com/images/M/MV5BNzU4YjgwZWUtYTM0ZS00MjFhLWEwMWYtMDI3Mzg4NzNiZDdmXkEyXkFqcGc@._V1_.jpg",
+                año: 2018,
+                favorito: false
+            }
+        ];
+
+        //Guarda el array "series" en el navegador para que no se pierda cuando se recarga la pagina
+        //JSON.stringify -> Convierte el array a texto
+        function guardarDatos(){
+            localStorage.setItem("seriesGuardadas", JSON.stringify(series));
+        }
+
+        //Recupera lo guardado cuando se recarga la pagina
+        function cargarDatos(){
+            const datos = localStorage.getItem("seriesGuardadas");
+            //Si existe algo guardado
+            if (datos) {
+                //Lo convertimos de texto a array
+                const convertidas = JSON.parse(datos);
+                //Limpiamos el array original
+                series.length = 0;
+                //Volvemos a meter los datos guardados
+                convertidas.forEach(s => series.push(s));
+            }
+        }
+        //Esta funcion convierte lo que se escribe en una nueva tarjeta
+        function agregarSerie(){
+            //Validacion basica: no campos vacios
+            if(
+                //.trim() -> Evita que el usuario ponga solo espacios
+                nombreInput.value.trim() === "" ||
+                imagenInput.value.trim() === "" ||
+                añoInput.value === ""
+            ){
+                alert("Completa todos los campos");
+                return;
+            }
+            //Modo editar
+            if(serieEditando){
+                const existe = series.some(s =>
+                    s.nombre.toLowerCase() === nombreInput.value.toLowerCase() &&
+                    s !== serieEditando
+                );
+
+                if(existe){
+                    alert("Esta serie ya existe");
+                    return;
+                }
+
+                serieEditando.nombre = nombreInput.value;
+                serieEditando.imagen = imagenInput.value;
+                serieEditando.año = añoInput.value;
+
+                serieEditando = null;
+                agregarBtn.textContent = "Agregar Serie";
+
+            } else {
+                //Modo crear
+                const existe = series.some(s =>
+                    s.nombre.toLowerCase() === nombreInput.value.toLowerCase()
+                );
+                if(existe){
+                    alert("Esta serie ya existe");
+                    return;
+                }
+                //Creamos un nuevo objeto con los datos del usuario
+                const nuevaSerie = {
+                    nombre: nombreInput.value,
+                    imagen: imagenInput.value,
+                    año: añoInput.value,
+                    favorito: false
+                };
+                //Lo agregamos al array
+                series.push(nuevaSerie);
+            }
+            //Se guarda en localstorage
+            guardarDatos();
+            //Se actualiza la pantalla
+            mostrarSeries(series);
+            //Limpiamos inputs
+            nombreInput.value = "";
+            imagenInput.value = "";
+            añoInput.value = "";
+        }
+
+        //Funcion para mostrar series en pantalla
+        function mostrarSeries(lista) {
+            //innerHTML="" -> Limpia el contenido anterior
+            listaSeries.innerHTML = "";
+            //Filtro importante -> Decide que datos mostrar (todos o filtrados)
+            let datos = lista;
+            //Si el filtro esta en favoritos, solo muestra favoritos
+            if(filtroActual === "favoritos"){
+                datos = lista.filter(s => s.favorito);
+            }
+            //Recorre todas las series y crea cards
+            datos.forEach(serie => {
+                const div = document.createElement("div");
+                //Se agrega la clase card
+                div.classList.add("card");
+                //Agrega la informacion dentro del div
+                //serie.favorito ? -> Es un operador ternario que determina
+                // si es favorito mostrara un mensaje y si no es favorito 
+                // mostrara otro mensaje
+                div.innerHTML = `
+                    <img src = "${serie.imagen}">
+                    <h2>${serie.nombre}</h2>
+                    <p>Año: ${serie.año}</p>
+                    
+                    <button class="favoritoBtn ${serie.favorito ? "activo" : ""}">
+                        ${serie.favorito ? "❤️ Favorito" : "🤍 Agregar a favorito"}
+                    </button>
+                    
+                    <button class="eliminarBtn">🗑️ Eliminar</button>
+                    <button class="editarBtn">✏️ Editar</button>
+                `;
+
+                //Busca de Favorito
+                //Activa o desactiva favoritos
+                div.querySelector(".favoritoBtn").addEventListener("click", () => {
+                    // !-> Permite que cambie el estado si es true sera false y si es false cambiara a true
+                    serie.favorito = !serie.favorito;
+                    //localStorage -> Guarda datos
+                    //seriesGuardadas -> Es el nombre donde se guardaran los datos
+                    //JSON.stringify(series) -> Convierte el array en texto para poder guardarlo
+                    guardarDatos();
+                    //Vuelve a mostrar la pantalla
+                    mostrarSeries(series)
+                });
+
+                //Boton de Eliminar           
+                div.querySelector(".eliminarBtn").addEventListener("click", () => {
+                        //buscamos la posicion de la serie en el array
+                        //series.indexOf(serie) -> Encuentra en que posicion esta la serie 
+                        const i = series.indexOf(serie);
+                        //Se elimina del array
+                        //splice -> elimina el elemenyo del array en esa posicion
+                        series.splice(i, 1);
+                        //Se guardan los cambios
+                        guardarDatos();
+                        //Se actualiza la pantalla
+                        mostrarSeries(series);
+                });                                        
+                //Boton de Editar
+                div.querySelector(".editarBtn").addEventListener("click", () => {
+                    //Coloca los datos actualies de la serie en los inputs
+                    nombreInput.value = serie.nombre;
+                    imagenInput.value = serie.imagen;
+                    añoInput.value = serie.año;
+                    //Guarda la serie seleccionada
+                    serieEditando = serie;
+                    //Cambia el texto del boton miestras se esta editando
+                    agregarBtn.textContent = "Guardar Cambios"
+                });
+                //Se agrega la card a la pagina
+                listaSeries.appendChild(div);
+            });
+        }
+
+        //Buscardor en tiempo real
+        buscarInput.addEventListener("input", () => {
+            //Obtiene el texto escrito por el usuario
+            const texto = buscarInput.value.toLowerCase();
+            //filter -> Recorre el array y guarda coincidencias
+            //toLowerCase() -> Convierte el texto en minusculas
+            //.includes() -> Pregunta si una parte del texto ingresado esta dentro de otro texto de las series que ya existen
+            const filtradas = series.filter(s => s.nombre.toLowerCase().includes(texto)
+            );
+            //Muestra las series filtradas
+            mostrarSeries(filtradas);
+        });
+
+        //Se crea la funcion para filtrar las series
+        let filtroActual = "todos";
+
+        function filtrar(tipo){
+            filtroActual = tipo;
+            mostrarSeries(series);
+        }
+        
+        //Guarda la serie que estamos editando
+        let serieEditando = null;
+
+        //Inicio de la app
+        cargarDatos();
+        //Muestra todas las series al cargar la pagina
+        mostrarSeries(series);
+        //Se crea la funcion para agregar las nuevas series
+        agregarBtn.addEventListener("click", agregarSerie);
+    </script>
+</body>
+</html>
